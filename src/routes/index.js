@@ -1,8 +1,9 @@
-const express = require('express');
-const tripRoutes = require('./trip.routes');
+
+import express from 'express';
+import tripRoutes from './trip.routes.js';
 
 const router = express.Router();
 
 router.use('/trips', tripRoutes);
 
-module.exports = router;
+export default router;

@@ -1,8 +1,9 @@
-const express = require('express');
-const router = express.Router();
 
-const { getTrips } = require('../controllers/trip.controller');
+import express from 'express';
+import { getTrips } from '../controllers/trip.controller.js';
+
+const router = express.Router();
 
 router.get('/', getTrips);
 
-module.exports = router;
+export default router;

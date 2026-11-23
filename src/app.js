@@ -1,5 +1,6 @@
-const express = require('express');
-const apiRoutes = require('./routes');
+
+import express from 'express';
+import apiRoutes from './routes/index.js';
 
 const app = express();
 
@@ -25,4 +26,4 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-module.exports = app;
+export default app;
