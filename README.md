@@ -141,7 +141,29 @@ The following endpoints are currently implemented:
 
 Note: The trips endpoint currently returns an empty array as database integration and trip management functionality are still under development.
 
-## 6. Database
+## 6. Interactive API Documentation (Swagger)
+
+TripBoard Backend uses Swagger UI to provide interactive API documentation based on the OpenAPI 3.0 specification.
+
+Swagger UI allows developers and other stakeholders to explore available API endpoints, view their descriptions, and execute API requests directly from a browser.
+
+### Accessing Swagger UI
+
+When running the backend locally, access the documentation at:
+
+http://localhost:3000/api-docs
+
+### Currently Documented Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend welcome message |
+| GET | `/api/health` | API health check |
+| GET | `/api/trips` | Retrieve trips response |
+
+Note: Swagger documentation is currently available on the local development server. Public access will be configured after backend deployment.
+
+## 7. Database
 
 The project uses PostgreSQL as its database and Prisma ORM for database schema management and database operations.
 
@@ -149,7 +171,7 @@ The development database is named `tripboard_db`.
 
 Prisma has been installed and configured. Database models, migrations and application-level database integration are pending implementation.
 
-## 7. Development Status
+## 8. Development Status
 
 Current backend milestones:
 
@@ -167,7 +189,7 @@ Current backend milestones:
 - [ ] Additional application features
 - [ ] API documentation and testing
 
-## 8. Repository and Collaboration
+## 9. Repository and Collaboration
 
 GitHub Repository:
 
@@ -175,6 +197,6 @@ https://github.com/Group9-TripBoard/TripBoard-Backend
 
 The backend team uses feature branches for development and collaboration.
 
-## 9. Documentation Updates
+## 10. Documentation Updates
 
 This documentation will be updated as new backend features, API endpoints, database models and integrations are implemented.
