@@ -3,6 +3,7 @@ import express from 'express';
 import apiRoutes from './routes/index.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
+import errorHandler from './middleware/error.middleware.js';
 
 const app = express();
 
@@ -30,5 +31,8 @@ app.get('/api/health', (req, res) => {
         status: 'OK'
     });
 });
+
+// Centralized Error Handling Middleware
+app.use(errorHandler);
 
 export default app;
