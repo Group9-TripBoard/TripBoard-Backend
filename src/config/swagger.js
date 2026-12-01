@@ -83,27 +83,41 @@ components: {
 
     schemas: {
         User: {
-            type: 'object',
-            properties: {
-                id: {
-                    type: 'string',
-                    example: 'user_123456'
-                },
-                name: {
-                    type: 'string',
-                    example: 'John Agada'
-                },
-                email: {
-                    type: 'string',
-                    format: 'email',
-                    example: 'john@example.com'
-                },
-                createdAt: {
-                    type: 'string',
-                    format: 'date-time'
-                }
-            }
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string',
+            example: 'cmx38hk0w0000xow0imfdkfta'
         },
+        name: {
+            type: 'string',
+            example: 'John Test'
+        },
+        email: {
+            type: 'string',
+            format: 'email',
+            example: 'johntest@example.com'
+        },
+        platformRole: {
+            type: 'string',
+            example: 'USER'
+        },
+        status: {
+            type: 'string',
+            example: 'ACTIVE'
+        },
+        createdAt: {
+            type: 'string',
+            format: 'date-time',
+            example: '2026-11-30T12:18:01.761Z'
+        },
+        updatedAt: {
+            type: 'string',
+            format: 'date-time',
+            example: '2026-11-30T12:18:01.761Z'
+        }
+    }
+},
 
         
         RegisterRequest: {
@@ -128,42 +142,7 @@ components: {
             }
         },
 
-        UpdateUserProfileRequest: {
-            type: 'object',
-            description: 'All fields are optional. Only supplied fields will be updated.',
-            properties: {
-                name: {
-                    type: 'string',
-                    minLength: 2,
-                    example: 'John Agada Thomas'
-                },
-                email: {
-                    type: 'string',
-                    format: 'email',
-                    example: 'john.thomas@example.com'
-                }
-            }
-        },
-
-        ChangePasswordRequest: {
-            type: 'object',
-            required: ['currentPassword', 'newPassword'],
-            properties: {
-                currentPassword: {
-                    type: 'string',
-                    format: 'password',
-                    minLength: 8,
-                    example: 'OldPassword123'
-                },
-                newPassword: {
-                    type: 'string',
-                    format: 'password',
-                    minLength: 8,
-                    example: 'NewStrongPassword123'
-                }
-            }
-        },
-
+        
         LoginRequest: {
             type: 'object',
             required: ['email', 'password'],
@@ -2045,15 +2024,18 @@ paths: {
                             }
                         }
                     },
-                    '400': {
-                        description: 'Invalid login request.'
-                    },
                     '401': {
-                        description: 'Incorrect email or password.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
+    description: 'Incorrect email or password.'
+},
+'403': {
+    description: 'User account is suspended.'
+},
+'429': {
+    description: 'Too many login attempts. Please try again after 15 minutes.'
+},
+'500': {
+    description: 'Internal server error.'
+}
                 }
             }
         },
@@ -2075,92 +2057,32 @@ paths: {
                 content: {
                     'application/json': {
                         schema: {
-                            $ref: '#/components/schemas/User'
+                            type: 'object',
+                            properties: {
+                                success: {
+                                    type: 'boolean',
+                                    example: true
+                                },
+                                message: {
+                                    type: 'string',
+                                    example: 'User profile retrieved successfully'
+                                },
+                                data: {
+                                    $ref: '#/components/schemas/User'
+                                }
+                            }
                         }
                     }
                 }
             },
             '401': {
-                description: 'Authentication required or token is invalid.'
+                description: 'Authentication token is missing or invalid.'
             },
-            '500': {
-                description: 'Internal server error.'
-            }
-        }
-    },
-
-    patch: {
-        tags: ['Users'],
-        summary: 'Update current user profile',
-        description: 'Updates the name or email address of the currently authenticated user.',
-        security: [
-            {
-                bearerAuth: []
-            }
-        ],
-        requestBody: {
-            required: true,
-            content: {
-                'application/json': {
-                    schema: {
-                        $ref: '#/components/schemas/UpdateUserProfileRequest'
-                    }
-                }
-            }
-        },
-        responses: {
-            '200': {
-                description: 'User profile updated successfully.',
-                content: {
-                    'application/json': {
-                        schema: {
-                            $ref: '#/components/schemas/User'
-                        }
-                    }
-                }
+            '403': {
+                description: 'User account is suspended.'
             },
-            '400': {
-                description: 'Invalid profile information.'
-            },
-            '401': {
-                description: 'Authentication required or token is invalid.'
-            },
-            '500': {
-                description: 'Internal server error.'
-            }
-        }
-    }
-},
-
-'/api/users/me/password': {
-    patch: {
-        tags: ['Users'],
-        summary: 'Change current user password',
-        description: 'Allows the authenticated user to change their password by providing the current and new passwords.',
-        security: [
-            {
-                bearerAuth: []
-            }
-        ],
-        requestBody: {
-            required: true,
-            content: {
-                'application/json': {
-                    schema: {
-                        $ref: '#/components/schemas/ChangePasswordRequest'
-                    }
-                }
-            }
-        },
-        responses: {
-            '200': {
-                description: 'Password changed successfully.'
-            },
-            '400': {
-                description: 'Current password is incorrect or new password is invalid.'
-            },
-            '401': {
-                description: 'Authentication required or token is invalid.'
+            '404': {
+                description: 'User not found.'
             },
             '500': {
                 description: 'Internal server error.'
