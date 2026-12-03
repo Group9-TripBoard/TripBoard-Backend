@@ -209,6 +209,49 @@ token: {
                 }
             }
         },
+        AcceptInvitationResponse: {
+            type: 'object',
+            properties: {
+                success: {
+                    type: 'boolean',
+                    example: true
+                },
+                message: {
+                    type: 'string',
+                    example: 'Invitation accepted successfully'
+                },
+                data: {
+                    $ref: '#/components/schemas/TripMember'
+                }
+            }
+        },
+        DeclineInvitationResponse: {
+            type: 'object',
+            properties: {
+                success: {
+                    type: 'boolean',
+                    example: true
+                },
+                message: {
+                    type: 'string',
+                    example: 'Invitation declined successfully'
+                },
+                data: {
+                    type: 'object',
+                    properties: {
+                        id: {
+                            type: 'string',
+                            example: 'invitation_123456'
+                        },
+                        status: {
+                            type: 'string',
+                            enum: ['DECLINED'],
+                            example: 'DECLINED'
+                        }
+                    }
+                }
+            }
+        },
 
         ErrorResponse: {
             type: 'object',
@@ -415,7 +458,7 @@ token: {
     }
 },
 
-        CreateInvitationRequest: {
+                CreateInvitationRequest: {
             type: 'object',
             required: ['email'],
             properties: {
@@ -435,114 +478,233 @@ token: {
         },
 
         Invitation: {
-    type: 'object',
-    required: ['id', 'tripId', 'email', 'role', 'status', 'expiresAt', 'createdAt'],
-    properties: {
-        id: {
-            type: 'string',
-            example: 'invitation_123456'
-        },
-        tripId: {
-            type: 'string',
-            example: 'trip_123456'
-        },
-        email: {
-            type: 'string',
-            format: 'email',
-            example: 'friend@example.com'
-        },
-        role: {
-            type: 'string',
-            enum: ['CO_ORGANISER', 'MEMBER'],
-            example: 'MEMBER'
-        },
-        status: {
-            type: 'string',
-            enum: ['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED'],
-            example: 'PENDING'
-        },
-        expiresAt: {
-            type: 'string',
-            format: 'date-time'
-        },
-        createdAt: {
-            type: 'string',
-            format: 'date-time'
-        }
-    }
-},
-
-        InvitationResponse: {
-    type: 'object',
-    required: ['success', 'message', 'data'],
-    properties: {
-        success: {
-            type: 'boolean',
-            example: true
-        },
-        message: {
-            type: 'string',
-            example: 'Invitation details retrieved successfully'
-        },
-        data: {
             type: 'object',
-            required: ['invitation', 'trip', 'invitedBy'],
+            required: [
+                'id',
+                'tripId',
+                'email',
+                'role',
+                'status',
+                'expiresAt',
+                'createdAt'
+            ],
             properties: {
-                invitation: {
-                    $ref: '#/components/schemas/Invitation'
+                id: {
+                    type: 'string',
+                    example: 'invitation_123456'
                 },
-                trip: {
-                    $ref: '#/components/schemas/Trip'
+                tripId: {
+                    type: 'string',
+                    example: 'trip_123456'
                 },
-                invitedBy: {
-                    $ref: '#/components/schemas/User'
+                email: {
+                    type: 'string',
+                    format: 'email',
+                    example: 'friend@example.com'
+                },
+                role: {
+                    type: 'string',
+                    enum: ['CO_ORGANISER', 'MEMBER'],
+                    example: 'MEMBER'
+                },
+                status: {
+                    type: 'string',
+                    enum: ['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED'],
+                    example: 'PENDING'
+                },
+                expiresAt: {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                createdAt: {
+                    type: 'string',
+                    format: 'date-time'
                 }
             }
-        }
-    }
-},
+        },
 
-        TripMembersResponse: {
-    type: 'object',
-    required: ['success', 'message', 'data'],
-    properties: {
-        success: {
-            type: 'boolean',
-            example: true
-        },
-        message: {
-            type: 'string',
-            example: 'Trip members retrieved successfully'
-        },
-        data: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/TripMember'
+        InvitationCreationResponse: {
+            type: 'object',
+            required: ['success', 'message', 'data'],
+            properties: {
+                success: {
+                    type: 'boolean',
+                    example: true
+                },
+                message: {
+                    type: 'string',
+                    example: 'Invitation created successfully'
+                },
+                data: {
+                    type: 'object',
+                    required: ['id', 'tripId', 'email', 'role', 'token', 'status', 'expiresAt', 'trip', 'invitedBy'],
+                    properties: {
+                        id: {
+                            type: 'string',
+                            example: 'invitation_123456'
+                        },
+                        tripId: {
+                            type: 'string',
+                            example: 'trip_123456'
+                        },
+                        email: {
+                            type: 'string',
+                            format: 'email',
+                            example: 'friend@example.com'
+                        },
+                        role: {
+                            type: 'string',
+                            enum: ['CO_ORGANISER', 'MEMBER'],
+                            example: 'MEMBER'
+                        },
+                        token: {
+                            type: 'string',
+                            description: 'Unique invitation token. Share securely with the invited user.',
+                            example: 'a1b2c3d4e5f67890'
+                        },
+                        status: {
+                            type: 'string',
+                            enum: ['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED'],
+                            example: 'PENDING'
+                        },
+                        expiresAt: {
+                            type: 'string',
+                            format: 'date-time'
+                        },
+                        createdAt: {
+                            type: 'string',
+                            format: 'date-time'
+                        },
+                        updatedAt: {
+                            type: 'string',
+                            format: 'date-time'
+                        },
+                        trip: {
+                            type: 'object',
+                            properties: {
+                                id: {
+                                    type: 'string'
+                                },
+                                name: {
+                                    type: 'string'
+                                },
+                                destination: {
+                                    type: 'string'
+                                }
+                            }
+                        },
+                        invitedBy: {
+                            $ref: '#/components/schemas/User'
+                        }
+                    }
+                }
             }
-        }
-    }
-},
+        },
+
+        InvitationResponse: {
+            type: 'object',
+            required: ['success', 'message', 'data'],
+            properties: {
+                success: {
+                    type: 'boolean',
+                    example: true
+                },
+                message: {
+                    type: 'string',
+                    example: 'Invitation retrieved successfully'
+                },
+                data: {
+                    type: 'object',
+                    required: ['id', 'email', 'role', 'status', 'expiresAt', 'createdAt', 'trip', 'invitedBy'],
+                    properties: {
+                        id: {
+                            type: 'string',
+                            example: 'invitation_123456'
+                        },
+                        email: {
+                            type: 'string',
+                            format: 'email'
+                        },
+                        role: {
+                            type: 'string',
+                            enum: ['CO_ORGANISER', 'MEMBER']
+                        },
+                        status: {
+                            type: 'string',
+                            enum: ['PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED']
+                        },
+                        expiresAt: {
+                            type: 'string',
+                            format: 'date-time'
+                        },
+                        createdAt: {
+                            type: 'string',
+                            format: 'date-time'
+                        },
+                        trip: {
+                            type: 'object',
+                            properties: {
+                                id: {
+                                    type: 'string'
+                                },
+                                name: {
+                                    type: 'string'
+                                },
+                                destination: {
+                                    type: 'string'
+                                },
+                                departureDate: {
+                                    type: 'string',
+                                    format: 'date-time',
+                                    nullable: true
+                                },
+                                returnDate: {
+                                    type: 'string',
+                                    format: 'date-time',
+                                    nullable: true
+                                },
+                                description: {
+                                    type: 'string',
+                                    nullable: true
+                                }
+                            }
+                        },
+                        invitedBy: {
+                            type: 'object',
+                            properties: {
+                                id: {
+                                    type: 'string'
+                                },
+                                name: {
+                                    type: 'string'
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
 
         InvitationsResponse: {
-    type: 'object',
-    required: ['success', 'message', 'data'],
-    properties: {
-        success: {
-            type: 'boolean',
-            example: true
-        },
-        message: {
-            type: 'string',
-            example: 'Invitations retrieved successfully'
-        },
-        data: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/Invitation'
+            type: 'object',
+            required: ['success', 'message', 'data'],
+            properties: {
+                success: {
+                    type: 'boolean',
+                    example: true
+                },
+                message: {
+                    type: 'string',
+                    example: 'Invitations retrieved successfully'
+                },
+                data: {
+                    type: 'array',
+                    items: {
+                        $ref: '#/components/schemas/Invitation'
+                    }
+                }
             }
-        }
-    }
-},
+        },
 
         ItineraryItem: {
             type: 'object',
@@ -2448,7 +2610,7 @@ paths: {
                         content: {
                             'application/json': {
                                 schema: {
-                                    $ref: '#/components/schemas/InvitationResponse'
+                                    $ref: '#/components/schemas/InvitationCreationResponse'
                                 }
                             }
                         }
@@ -2518,7 +2680,7 @@ paths: {
 
         '/api/invitations/{token}/accept': {
             post: {
-                tags: ['Trip Members'],
+                        tags: ['Trip Members'],
                 summary: 'Accept a trip invitation',
                 description: 'Accepts an invitation and adds the authenticated user to the trip. The authenticated user must have the same email address as the invited email address.',
                 security: [
@@ -2540,8 +2702,15 @@ paths: {
                 ],
                 responses: {
                     '200': {
-                        description: 'Invitation accepted and user added to the trip.'
-                    },
+    description: 'Invitation accepted and user added to the trip.',
+    content: {
+        'application/json': {
+            schema: {
+                $ref: '#/components/schemas/AcceptInvitationResponse'
+            }
+        }
+    }
+},
                     '401': {
                         description: 'Authentication required.'
                     },
@@ -2566,7 +2735,7 @@ paths: {
 
         '/api/invitations/{token}/decline': {
             post: {
-                tags: ['Trip Members'],
+                        tags: ['Trip Members'],
                 summary: 'Decline a trip invitation',
                 description: 'Declines an invitation. The authenticated user must have the same email address as the invited email address.',
                 security: [
@@ -2588,8 +2757,15 @@ paths: {
                 ],
                 responses: {
                     '200': {
-                        description: 'Invitation declined successfully.'
-                    },
+    description: 'Invitation declined successfully.',
+    content: {
+        'application/json': {
+            schema: {
+                $ref: '#/components/schemas/DeclineInvitationResponse'
+            }
+        }
+    }
+},
                     '401': {
                         description: 'Authentication required.'
                     },
