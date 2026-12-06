@@ -70,7 +70,7 @@ const swaggerSpec = {
         }
     ],
 
-    
+
 components: {
     securitySchemes: {
         bearerAuth: {
@@ -119,7 +119,7 @@ components: {
     }
 },
 
-        
+
         RegisterRequest: {
             type: 'object',
             required: ['name', 'email', 'password'],
@@ -142,7 +142,7 @@ components: {
             }
         },
 
-        
+
         LoginRequest: {
             type: 'object',
             required: ['email', 'password'],
@@ -152,7 +152,7 @@ components: {
                     format: 'email',
                     example: 'john@example.com'
                 },
-                
+
 password: {
     type: 'string',
     format: 'password',
@@ -176,7 +176,7 @@ password: {
                 data: {
                     type: 'object',
                     properties: {
-                        
+
 token: {
     type: 'string',
     example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
@@ -189,7 +189,7 @@ token: {
                     }
                 }
             }
-        
+
         },
 
         SuccessResponse: {
@@ -1357,16 +1357,12 @@ token: {
             }
         },
 
-        Contribution: {
+                Contribution: {
             type: 'object',
             properties: {
                 id: {
                     type: 'string',
                     example: 'contribution_123456'
-                },
-                budgetId: {
-                    type: 'string',
-                    example: 'budget_123456'
                 },
                 tripMemberId: {
                     type: 'string',
@@ -1374,30 +1370,28 @@ token: {
                 },
                 amount: {
                     type: 'string',
-                    example: '50000.00'
+                    example: '2000'
                 },
-                contributionDate: {
+                recordedById: {
                     type: 'string',
-                    format: 'date',
-                    example: '2027-01-10'
+                    example: 'user_123456'
                 },
-                method: {
+                contributedAt: {
                     type: 'string',
-                    nullable: true,
-                    example: 'Bank Transfer'
+                    format: 'date-time',
+                    example: '2026-12-06T15:52:02.124Z'
                 },
-                reference: {
-                    type: 'string',
-                    nullable: true,
-                    example: 'TRF-2027-001'
-                },
-                note: {
+                notes: {
                     type: 'string',
                     nullable: true,
-                    example: 'First instalment'
+                    example: 'First contribution instalment'
                 },
                 recordedBy: {
-                    $ref: '#/components/schemas/User'
+                    type: 'object',
+                    properties: {
+                        id: { type: 'string' },
+                        name: { type: 'string' }
+                    }
                 },
                 createdAt: {
                     type: 'string',
@@ -1412,61 +1406,49 @@ token: {
 
         CreateContributionRequest: {
             type: 'object',
-            required: ['tripMemberId', 'amount', 'contributionDate'],
+            required: ['amount'],
             properties: {
                 tripMemberId: {
                     type: 'string',
-                    example: 'member_123456'
+                    description: 'Optional when recording your own contribution. Required when recording for another member.'
                 },
                 amount: {
-                    type: 'string',
-                    example: '50000.00'
+                    type: 'number',
+                    exclusiveMinimum: 0,
+                    example: 2000
                 },
-                contributionDate: {
+                contributedAt: {
                     type: 'string',
-                    format: 'date',
-                    example: '2027-01-10'
+                    format: 'date-time',
+                    example: '2026-12-06T15:52:02.124Z'
                 },
-                method: {
+                notes: {
                     type: 'string',
-                    example: 'Bank Transfer'
-                },
-                reference: {
-                    type: 'string',
-                    example: 'TRF-2027-001'
-                },
-                note: {
-                    type: 'string',
-                    example: 'First instalment'
+                    nullable: true,
+                    example: 'First contribution instalment'
                 }
             }
         },
 
         UpdateContributionRequest: {
             type: 'object',
-            description: 'All fields are optional. Only supplied fields will be updated.',
+            description: 'Supply at least one field to update.',
             properties: {
                 amount: {
-                    type: 'string',
-                    example: '60000.00'
+                    type: 'number',
+                    exclusiveMinimum: 0,
+                    example: 2500
                 },
-                contributionDate: {
+                contributedAt: {
                     type: 'string',
-                    format: 'date'
+                    format: 'date-time'
                 },
-                method: {
-                    type: 'string',
-                    nullable: true
-                },
-                reference: {
-                    type: 'string',
-                    nullable: true
-                },
-                note: {
+                notes: {
                     type: 'string',
                     nullable: true
                 }
-            }
+            },
+            minProperties: 1
         },
 
         BudgetSummary: {
@@ -1527,7 +1509,6 @@ token: {
             }
         },
 
-       
         ContributionsResponse: {
             type: 'object',
             properties: {
@@ -1537,12 +1518,44 @@ token: {
                 },
                 message: {
                     type: 'string',
-                    example: 'Contributions retrieved successfully'
+                    example: 'Trip contributions retrieved successfully'
                 },
                 data: {
                     type: 'array',
                     items: {
-                        $ref: '#/components/schemas/Contribution'
+                        type: 'object',
+                        properties: {
+                            tripMemberId: {
+                                type: 'string'
+                            },
+                            user: {
+                                type: 'object',
+                                properties: {
+                                    id: { type: 'string' },
+                                    name: { type: 'string' },
+                                    email: { type: 'string' }
+                                }
+                            },
+                            expectedContribution: {
+                                type: 'string',
+                                nullable: true,
+                                example: '5000'
+                            },
+                            totalContributed: {
+                                type: 'number',
+                                example: 2000
+                            },
+                            outstandingBalance: {
+                                type: 'number',
+                                example: 3000
+                            },
+                            contributions: {
+                                type: 'array',
+                                items: {
+                                    $ref: '#/components/schemas/Contribution'
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1559,56 +1572,50 @@ token: {
                     type: 'string',
                     example: 'trip_123456'
                 },
-                createdById: {
+                title: {
                     type: 'string',
-                    example: 'user_123456'
+                    example: 'Cape Town Hotel Reservation'
                 },
-                bookingType: {
+                type: {
                     type: 'string',
-                    enum: ['ACCOMMODATION', 'TRANSPORT', 'ACTIVITY', 'OTHER'],
+                    enum: ['ACCOMMODATION', 'TRANSPORTATION', 'OTHER'],
                     example: 'ACCOMMODATION'
                 },
                 provider: {
                     type: 'string',
-                    example: 'Eko Hotels'
+                    nullable: true,
+                    example: 'Cape Town Hotel'
                 },
-                description: {
+                bookingReference: {
                     type: 'string',
-                    example: 'Hotel reservation for the trip'
-                },
-                reference: {
-                    type: 'string',
-                    example: 'EKO-BOOK-2026-001'
+                    nullable: true,
+                    example: 'CTH-2027-001'
                 },
                 bookingDate: {
                     type: 'string',
-                    format: 'date',
-                    example: '2026-11-26'
+                    format: 'date-time',
+                    nullable: true,
+                    example: '2027-01-15T14:00:00.000Z'
                 },
-                startDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                endDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                amount: {
-                    type: 'string',
-                    example: '250000.00'
-                },
-                currency: {
-                    type: 'string',
-                    example: 'NGN'
-                },
-                bookingUrl: {
+                confirmationUrl: {
                     type: 'string',
                     format: 'uri',
                     nullable: true
                 },
                 notes: {
                     type: 'string',
-                    nullable: true
+                    nullable: true,
+                    example: 'Family room reservation'
+                },
+                createdById: {
+                    type: 'string'
+                },
+                createdBy: {
+                    type: 'object',
+                    properties: {
+                        id: { type: 'string' },
+                        name: { type: 'string' }
+                    }
                 },
                 createdAt: {
                     type: 'string',
@@ -1623,87 +1630,32 @@ token: {
 
         CreateBookingRequest: {
             type: 'object',
-            required: ['bookingType', 'provider'],
+            required: ['title', 'type'],
             properties: {
-                bookingType: {
+                title: {
                     type: 'string',
-                    enum: ['ACCOMMODATION', 'TRANSPORT', 'ACTIVITY', 'OTHER']
+                    example: 'Cape Town Hotel Reservation'
+                },
+                type: {
+                    type: 'string',
+                    enum: ['ACCOMMODATION', 'TRANSPORTATION', 'OTHER']
                 },
                 provider: {
                     type: 'string',
-                    example: 'Eko Hotels'
+                    nullable: true,
+                    example: 'Cape Town Hotel'
                 },
-                description: {
-                    type: 'string'
-                },
-                reference: {
-                    type: 'string'
+                bookingReference: {
+                    type: 'string',
+                    nullable: true,
+                    example: 'CTH-2027-001'
                 },
                 bookingDate: {
                     type: 'string',
-                    format: 'date'
+                    format: 'date-time',
+                    nullable: true
                 },
-                startDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                endDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                amount: {
-                    type: 'string',
-                    example: '250000.00'
-                },
-                currency: {
-                    type: 'string',
-                    example: 'NGN'
-                },
-                bookingUrl: {
-                    type: 'string',
-                    format: 'uri'
-                },
-                notes: {
-                    type: 'string'
-                }
-            }
-        },
-
-        UpdateBookingRequest: {
-            type: 'object',
-            properties: {
-                bookingType: {
-                    type: 'string',
-                    enum: ['ACCOMMODATION', 'TRANSPORT', 'ACTIVITY', 'OTHER']
-                },
-                provider: {
-                    type: 'string'
-                },
-                description: {
-                    type: 'string'
-                },
-                reference: {
-                    type: 'string'
-                },
-                bookingDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                startDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                endDate: {
-                    type: 'string',
-                    format: 'date'
-                },
-                amount: {
-                    type: 'string'
-                },
-                currency: {
-                    type: 'string'
-                },
-                bookingUrl: {
+                confirmationUrl: {
                     type: 'string',
                     format: 'uri',
                     nullable: true
@@ -1713,6 +1665,43 @@ token: {
                     nullable: true
                 }
             }
+        },
+
+        UpdateBookingRequest: {
+            type: 'object',
+            description: 'Supply at least one field to update.',
+            properties: {
+                title: {
+                    type: 'string'
+                },
+                type: {
+                    type: 'string',
+                    enum: ['ACCOMMODATION', 'TRANSPORTATION', 'OTHER']
+                },
+                provider: {
+                    type: 'string',
+                    nullable: true
+                },
+                bookingReference: {
+                    type: 'string',
+                    nullable: true
+                },
+                bookingDate: {
+                    type: 'string',
+                    format: 'date-time',
+                    nullable: true
+                },
+                confirmationUrl: {
+                    type: 'string',
+                    format: 'uri',
+                    nullable: true
+                },
+                notes: {
+                    type: 'string',
+                    nullable: true
+                }
+            },
+            minProperties: 1
         },
 
         BookingResponse: {
@@ -1732,7 +1721,7 @@ token: {
             }
         },
 
-                BookingsResponse: {
+        BookingsResponse: {
             type: 'object',
             properties: {
                 success: {
@@ -1741,7 +1730,7 @@ token: {
                 },
                 message: {
                     type: 'string',
-                    example: 'Bookings retrieved successfully'
+                    example: 'Trip bookings retrieved successfully'
                 },
                 data: {
                     type: 'array',
@@ -1779,11 +1768,11 @@ token: {
                     type: 'boolean',
                     example: false
                 },
-                createdById: {
-                    type: 'string',
-                    example: 'user-123'
-                },
-                createdAt: {
+                addedById: {
+    type: 'string',
+    example: 'user-123'
+},
+createdAt: {
                     type: 'string',
                     format: 'date-time'
                 },
@@ -1828,10 +1817,7 @@ token: {
                     type: 'integer',
                     example: 2
                 },
-                isPacked: {
-                    type: 'boolean',
-                    example: true
-                }
+
             }
         },
 
@@ -1872,6 +1858,7 @@ token: {
             }
         },
 
+
         Task: {
             type: 'object',
             properties: {
@@ -1885,18 +1872,20 @@ token: {
                 },
                 title: {
                     type: 'string',
-                    example: 'Book airport transportation'
+                    example: 'Confirm travel documents'
                 },
                 description: {
                     type: 'string',
-                    example: 'Arrange transportation from the airport to the hotel.'
+                    nullable: true,
+                    example: 'Ensure all travel documents are ready before departure.'
                 },
                 assignedToId: {
                     type: 'string',
                     nullable: true,
-                    example: 'user-456'
+                    description: 'ID of the TripMember assigned to the task.',
+                    example: 'trip-member-456'
                 },
-                createdById: {
+                assignedById: {
                     type: 'string',
                     example: 'user-123'
                 },
@@ -1917,9 +1906,32 @@ token: {
                 updatedAt: {
                     type: 'string',
                     format: 'date-time'
+                },
+                assignedTo: {
+                    type: 'object',
+                    nullable: true,
+                    properties: {
+                        id: { type: 'string' },
+                        user: {
+                            type: 'object',
+                            properties: {
+                                id: { type: 'string' },
+                                name: { type: 'string' },
+                                email: { type: 'string' }
+                            }
+                        }
+                    }
+                },
+                assignedBy: {
+                    type: 'object',
+                    properties: {
+                        id: { type: 'string' },
+                        name: { type: 'string' }
+                    }
                 }
             }
         },
+
 
         CreateTaskRequest: {
             type: 'object',
@@ -1936,7 +1948,7 @@ token: {
                 assignedToId: {
                     type: 'string',
                     nullable: true,
-                    example: 'user-456'
+                    example: 'trip-member-456'
                 },
                 dueDate: {
                     type: 'string',
@@ -1960,7 +1972,7 @@ token: {
                 assignedToId: {
                     type: 'string',
                     nullable: true,
-                    example: 'user-456'
+                    example: 'trip-member-456'
                 },
                 dueDate: {
                     type: 'string',
@@ -2082,12 +2094,66 @@ AdminUsersResponse: {
                             example: 3,
                             description: 'Number of completed trips.'
                         },
-                        pendingTasks: {
+                                                pendingTasks: {
                             type: 'integer',
                             example: 4,
                             description: 'Number of tasks assigned to the user that are pending.'
                         }
                     }
+                }
+            }
+        },
+
+        Notification: {
+            type: 'object',
+            properties: {
+                id: { type: 'string' },
+                userId: { type: 'string' },
+                tripId: { type: 'string', nullable: true },
+                type: {
+                    type: 'string',
+                    enum: [
+                        'INVITATION',
+                        'ITINERARY_UPDATED',
+                        'TASK_ASSIGNED',
+                        'BUDGET_UPDATED'
+                    ]
+                },
+                title: { type: 'string' },
+                message: { type: 'string' },
+                isRead: { type: 'boolean' },
+                readAt: { type: 'string', format: 'date-time', nullable: true },
+                createdAt: { type: 'string', format: 'date-time' }
+            }
+        },
+
+        NotificationsResponse: {
+            type: 'object',
+            properties: {
+                success: { type: 'boolean', example: true },
+                message: {
+                    type: 'string',
+                    example: 'Notifications retrieved successfully'
+                },
+                data: {
+                    type: 'array',
+                    items: {
+                        $ref: '#/components/schemas/Notification'
+                    }
+                }
+            }
+        },
+
+        NotificationReadResponse: {
+            type: 'object',
+            properties: {
+                success: { type: 'boolean', example: true },
+                message: {
+                    type: 'string',
+                    example: 'Notification marked as read'
+                },
+                data: {
+                    $ref: '#/components/schemas/Notification'
                 }
             }
         }
@@ -2202,7 +2268,7 @@ paths: {
             }
         },
 
-       
+
 '/api/users/me': {
     get: {
         tags: ['Users'],
@@ -2372,7 +2438,7 @@ paths: {
                         description: 'Internal server error.'
                     }
                 }
-                
+
             },
 
             patch: {
@@ -2921,26 +2987,48 @@ paths: {
             }
         },
 
+
         '/api/trips/{tripId}/itinerary': {
-            post: {
+            get: {
                 tags: ['Itinerary'],
-                summary: 'Add an itinerary item',
-                description: 'Creates an itinerary item for a specific trip. The title and date are required. Time, description and location are optional.',
-                security: [
-                    {
-                        bearerAuth: []
-                    }
-                ],
+                summary: 'Get trip itinerary',
+                description: 'Retrieves itinerary items for a trip in date and start-time order. All trip members can view the itinerary.',
+                security: [{ bearerAuth: [] }],
                 parameters: [
                     {
                         name: 'tripId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the trip.',
-                        schema: {
-                            type: 'string',
-                            example: 'trip_123456'
+                        schema: { type: 'string' }
+                    }
+                ],
+                responses: {
+                    '200': {
+                        description: 'Itinerary retrieved successfully.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/ItineraryItemsResponse'
+                                }
+                            }
                         }
+                    },
+                    '401': { description: 'Authentication required.' },
+                    '404': { description: 'Trip not found.' },
+                    '500': { description: 'Internal server error.' }
+                }
+            },
+            post: {
+                tags: ['Itinerary'],
+                summary: 'Add an itinerary item',
+                description: 'Creates an itinerary item. Only the organiser or co-organiser can manage the itinerary.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
                     }
                 ],
                 requestBody: {
@@ -2964,139 +3052,33 @@ paths: {
                             }
                         }
                     },
-                    '400': {
-                        description: 'Invalid itinerary item details.'
-                    },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to modify this trip itinerary.'
-                    },
-                    '404': {
-                        description: 'Trip not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
+                    '400': { description: 'Invalid itinerary item details.' },
+                    '401': { description: 'Authentication required.' },
+                    '403': { description: 'Only the organiser or co-organiser can manage the itinerary.' },
+                    '404': { description: 'Trip not found.' },
+                    '500': { description: 'Internal server error.' }
                 }
-            },
+            }
+        },
 
-            get: {
+        '/api/trips/{tripId}/itinerary/{itemId}': {
+            patch: {
                 tags: ['Itinerary'],
-                summary: 'Get trip itinerary',
-                description: 'Retrieves the itinerary items for a trip. Items should be returned in date and start-time order.',
-                security: [
-                    {
-                        bearerAuth: []
-                    }
-                ],
+                summary: 'Update an itinerary item',
+                description: 'Updates an existing itinerary item. Only the organiser or co-organiser can manage the itinerary.',
+                security: [{ bearerAuth: [] }],
                 parameters: [
                     {
                         name: 'tripId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the trip.',
-                        schema: {
-                            type: 'string',
-                            example: 'trip_123456'
-                        }
-                    }
-                ],
-                responses: {
-                    '200': {
-                        description: 'Itinerary retrieved successfully.',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/ItineraryItemsResponse'
-                                }
-                            }
-                        }
+                        schema: { type: 'string' }
                     },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to view this trip itinerary.'
-                    },
-                    '404': {
-                        description: 'Trip not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
-                }
-            }
-        },
-
-        '/api/itinerary/{itemId}': {
-            get: {
-                tags: ['Itinerary'],
-                summary: 'Get an itinerary item',
-                description: 'Retrieves the details of a specific itinerary item.',
-                security: [
-                    {
-                        bearerAuth: []
-                    }
-                ],
-                parameters: [
                     {
                         name: 'itemId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the itinerary item.',
-                        schema: {
-                            type: 'string',
-                            example: 'itinerary_123456'
-                        }
-                    }
-                ],
-                responses: {
-                    '200': {
-                        description: 'Itinerary item retrieved successfully.',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/ItineraryResponse'
-                                }
-                            }
-                        }
-                    },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to view this itinerary item.'
-                    },
-                    '404': {
-                        description: 'Itinerary item not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
-                }
-            },
-
-            patch: {
-                tags: ['Itinerary'],
-                summary: 'Update an itinerary item',
-                description: 'Updates an existing itinerary item. Only supplied fields will be changed.',
-                security: [
-                    {
-                        bearerAuth: []
-                    }
-                ],
-                parameters: [
-                    {
-                        name: 'itemId',
-                        in: 'path',
-                        required: true,
-                        description: 'Unique identifier of the itinerary item.',
-                        schema: {
-                            type: 'string',
-                            example: 'itinerary_123456'
-                        }
+                        schema: { type: 'string' }
                     }
                 ],
                 requestBody: {
@@ -3120,64 +3102,58 @@ paths: {
                             }
                         }
                     },
-                    '400': {
-                        description: 'Invalid itinerary item details.'
-                    },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to update this itinerary item.'
-                    },
-                    '404': {
-                        description: 'Itinerary item not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
+                    '400': { description: 'Invalid itinerary item details.' },
+                    '401': { description: 'Authentication required.' },
+                    '403': { description: 'Only the organiser or co-organiser can manage the itinerary.' },
+                    '404': { description: 'Trip or itinerary item not found.' },
+                    '500': { description: 'Internal server error.' }
                 }
             },
-
             delete: {
                 tags: ['Itinerary'],
                 summary: 'Delete an itinerary item',
-                description: 'Deletes an itinerary item from the trip.',
-                security: [
-                    {
-                        bearerAuth: []
-                    }
-                ],
+                description: 'Deletes an itinerary item. Only the organiser or co-organiser can manage the itinerary.',
+                security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'itemId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the itinerary item.',
-                        schema: {
-                            type: 'string',
-                            example: 'itinerary_123456'
-                        }
+                        schema: { type: 'string' }
                     }
                 ],
                 responses: {
-                    '204': {
-                        description: 'Itinerary item deleted successfully.'
+                    '200': {
+                        description: 'Itinerary item deleted successfully.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    type: 'object',
+                                    properties: {
+                                        success: { type: 'boolean', example: true },
+                                        message: {
+                                            type: 'string',
+                                            example: 'Itinerary item deleted successfully'
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to delete this itinerary item.'
-                    },
-                    '404': {
-                        description: 'Itinerary item not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
+                    '401': { description: 'Authentication required.' },
+                    '403': { description: 'Only the organiser or co-organiser can manage the itinerary.' },
+                    '404': { description: 'Trip or itinerary item not found.' },
+                    '500': { description: 'Internal server error.' }
                 }
             }
         },
+
 
         // Activities endpoints
 
@@ -3735,10 +3711,11 @@ paths: {
             }
         },
 
+
         '/api/trips/{tripId}/budget': {
             post: {
                 summary: 'Create a trip budget',
-                description: 'Creates the budget for a trip. Each trip can have only one budget.',
+                description: 'Creates the budget for a trip. Each trip can have only one budget. Organisers and co-organisers can create budgets.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
@@ -3761,45 +3738,28 @@ paths: {
                 },
                 responses: {
                     201: {
-                        description: 'Trip budget created successfully',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/BudgetResponse'
-                                }
-                            }
-                        }
+                        description: 'Trip budget created successfully'
                     },
                     400: {
-                        description: 'Invalid budget details',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/ErrorResponse'
-                                }
-                            }
-                        }
+                        description: 'Invalid budget details'
                     },
                     401: {
                         description: 'Authentication required'
                     },
                     403: {
-                        description: 'Access denied'
+                        description: 'Only organisers or co-organisers can create the budget'
                     },
                     404: {
                         description: 'Trip not found'
                     },
                     409: {
                         description: 'A budget already exists for this trip'
-                    },
-                    500: {
-                        description: 'Internal server error'
                     }
                 }
             },
             get: {
                 summary: 'Get trip budget',
-                description: 'Retrieves the budget and financial summary for a trip.',
+                description: 'Retrieves the trip budget and its expenses. All trip members can view the budget.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
@@ -3824,29 +3784,20 @@ paths: {
                     401: {
                         description: 'Authentication required'
                     },
-                    403: {
-                        description: 'Access denied'
-                    },
                     404: {
                         description: 'Budget or trip not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
                     }
                 }
-            }
-        },
-
-        '/api/budgets/{budgetId}': {
+            },
             patch: {
                 summary: 'Update trip budget',
-                description: 'Updates the budget details. The currency cannot be changed after creation.',
+                description: 'Updates the total trip budget and records the reason in budget history. Only organisers and co-organisers can update it.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
                     {
                         in: 'path',
-                        name: 'budgetId',
+                        name: 'tripId',
                         required: true,
                         schema: { type: 'string' }
                     }
@@ -3863,14 +3814,7 @@ paths: {
                 },
                 responses: {
                     200: {
-                        description: 'Budget updated successfully',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/BudgetResponse'
-                                }
-                            }
-                        }
+                        description: 'Budget updated successfully'
                     },
                     400: {
                         description: 'Invalid budget details'
@@ -3879,28 +3823,53 @@ paths: {
                         description: 'Authentication required'
                     },
                     403: {
-                        description: 'Access denied'
+                        description: 'Only the organiser or co-organiser can manage the trip budget'
                     },
                     404: {
-                        description: 'Budget not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
+                        description: 'Budget or trip not found'
                     }
                 }
             }
         },
 
-        '/api/budgets/{budgetId}/expenses': {
-            post: {
-                summary: 'Record an expense',
-                description: 'Records a new expense against a trip budget.',
+        '/api/trips/{tripId}/budget/history': {
+            get: {
+                summary: 'Get budget change history',
+                description: 'Retrieves the history of budget changes, including previous amounts, new amounts, reasons and the users who made the changes. All trip members can view the history.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
                     {
                         in: 'path',
-                        name: 'budgetId',
+                        name: 'tripId',
+                        required: true,
+                        schema: { type: 'string' }
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: 'Budget history retrieved successfully'
+                    },
+                    401: {
+                        description: 'Authentication required'
+                    },
+                    404: {
+                        description: 'Trip or budget not found'
+                    }
+                }
+            }
+        },
+
+        '/api/trips/{tripId}/expenses': {
+            post: {
+                summary: 'Record a trip expense',
+                description: 'Records an expense against the trip budget. Trip members can record expenses.',
+                tags: ['Budgets'],
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        in: 'path',
+                        name: 'tripId',
                         required: true,
                         schema: { type: 'string' }
                     }
@@ -3917,14 +3886,7 @@ paths: {
                 },
                 responses: {
                     201: {
-                        description: 'Expense recorded successfully',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/SuccessResponse'
-                                }
-                            }
-                        }
+                        description: 'Expense recorded successfully'
                     },
                     400: {
                         description: 'Invalid expense details'
@@ -3932,26 +3894,20 @@ paths: {
                     401: {
                         description: 'Authentication required'
                     },
-                    403: {
-                        description: 'Access denied'
-                    },
                     404: {
-                        description: 'Budget not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
+                        description: 'Trip or budget not found'
                     }
                 }
             },
             get: {
-                summary: 'List budget expenses',
-                description: 'Retrieves all expenses recorded against a trip budget.',
+                summary: 'List trip expenses',
+                description: 'Retrieves all expenses recorded against the trip budget. All trip members can view expenses.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
                     {
                         in: 'path',
-                        name: 'budgetId',
+                        name: 'tripId',
                         required: true,
                         schema: { type: 'string' }
                     }
@@ -3970,26 +3926,26 @@ paths: {
                     401: {
                         description: 'Authentication required'
                     },
-                    403: {
-                        description: 'Access denied'
-                    },
                     404: {
-                        description: 'Budget not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
+                        description: 'Trip or budget not found'
                     }
                 }
             }
         },
 
-        '/api/expenses/{expenseId}': {
+        '/api/trips/{tripId}/expenses/{expenseId}': {
             patch: {
-                summary: 'Update an expense',
-                description: 'Updates an existing trip expense.',
+                summary: 'Update a trip expense',
+                description: 'Updates an existing expense. The expense creator, organiser or co-organiser can update it.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        in: 'path',
+                        name: 'tripId',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         in: 'path',
                         name: 'expenseId',
@@ -4009,14 +3965,7 @@ paths: {
                 },
                 responses: {
                     200: {
-                        description: 'Expense updated successfully',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/SuccessResponse'
-                                }
-                            }
-                        }
+                        description: 'Expense updated successfully'
                     },
                     400: {
                         description: 'Invalid expense details'
@@ -4025,22 +3974,25 @@ paths: {
                         description: 'Authentication required'
                     },
                     403: {
-                        description: 'Access denied'
+                        description: 'You can only update expenses you recorded unless you are an organiser or co-organiser'
                     },
                     404: {
-                        description: 'Expense not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
+                        description: 'Trip, budget or expense not found'
                     }
                 }
             },
             delete: {
-                summary: 'Delete an expense',
-                description: 'Removes an expense from the trip budget.',
+                summary: 'Delete a trip expense',
+                description: 'Deletes an existing expense. The expense creator, organiser or co-organiser can delete it.',
                 tags: ['Budgets'],
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        in: 'path',
+                        name: 'tripId',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         in: 'path',
                         name: 'expenseId',
@@ -4049,35 +4001,81 @@ paths: {
                     }
                 ],
                 responses: {
-                    204: {
+                    200: {
                         description: 'Expense deleted successfully'
                     },
                     401: {
                         description: 'Authentication required'
                     },
                     403: {
-                        description: 'Access denied'
+                        description: 'You can only delete expenses you recorded unless you are an organiser or co-organiser'
                     },
                     404: {
-                        description: 'Expense not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
+                        description: 'Trip, budget or expense not found'
                     }
                 }
             }
         },
 
-        '/api/budgets/{budgetId}/contributions': {
-            post: {
-                summary: 'Record a contribution',
-                description: 'Records a contribution made by a trip member. Multiple contributions per member are allowed.',
+
+                '/api/trips/{tripId}/members/{memberId}/expected-contribution': {
+            patch: {
                 tags: ['Budgets'],
+                summary: 'Set a member expected contribution',
+                description: 'Allows the organiser or co-organiser to set a trip member expected contribution.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
                     {
+                        name: 'tripId',
                         in: 'path',
-                        name: 'budgetId',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
+                    {
+                        name: 'memberId',
+                        in: 'path',
+                        required: true,
+                        description: 'Trip member ID',
+                        schema: { type: 'string' }
+                    }
+                ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: {
+                                type: 'object',
+                                required: ['expectedContribution'],
+                                properties: {
+                                    expectedContribution: {
+                                        type: 'number',
+                                        example: 5000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    200: { description: 'Expected contribution updated successfully' },
+                    400: { description: 'Invalid contribution amount' },
+                    401: { description: 'Authentication required' },
+                    403: { description: 'Only the organiser or co-organiser can manage expected contributions' },
+                    404: { description: 'Trip member not found' }
+                }
+            }
+        },
+
+        '/api/trips/{tripId}/contributions': {
+            post: {
+                tags: ['Budgets'],
+                summary: 'Record a contribution instalment',
+                description: 'Records a contribution made by a trip member. Members can record their own contributions, while organisers and co-organisers can record contributions for any member.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
                         required: true,
                         schema: { type: 'string' }
                     }
@@ -4103,39 +4101,28 @@ paths: {
                             }
                         }
                     },
-                    400: {
-                        description: 'Invalid contribution details'
-                    },
-                    401: {
-                        description: 'Authentication required'
-                    },
-                    403: {
-                        description: 'Access denied'
-                    },
-                    404: {
-                        description: 'Budget or trip member not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
-                    }
+                    400: { description: 'Invalid contribution details' },
+                    401: { description: 'Authentication required' },
+                    403: { description: 'Access denied' },
+                    404: { description: 'Trip member not found' }
                 }
             },
             get: {
-                summary: 'List budget contributions',
-                description: 'Retrieves all contributions recorded for a trip budget.',
                 tags: ['Budgets'],
+                summary: 'List trip contributions',
+                description: 'Retrieves expected contributions, recorded instalments and outstanding balances for trip members.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
                     {
+                        name: 'tripId',
                         in: 'path',
-                        name: 'budgetId',
                         required: true,
                         schema: { type: 'string' }
                     }
                 ],
                 responses: {
                     200: {
-                        description: 'Contributions retrieved successfully',
+                        description: 'Trip contributions retrieved successfully',
                         content: {
                             'application/json': {
                                 schema: {
@@ -4144,32 +4131,29 @@ paths: {
                             }
                         }
                     },
-                    401: {
-                        description: 'Authentication required'
-                    },
-                    403: {
-                        description: 'Access denied'
-                    },
-                    404: {
-                        description: 'Budget not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
-                    }
+                    401: { description: 'Authentication required' },
+                    403: { description: 'Access denied' },
+                    404: { description: 'Trip not found' }
                 }
             }
         },
 
-        '/api/contributions/{contributionId}': {
+        '/api/trips/{tripId}/contributions/{contributionId}': {
             patch: {
-                summary: 'Update a contribution',
-                description: 'Updates an existing contribution record.',
                 tags: ['Budgets'],
+                summary: 'Update a contribution instalment',
+                description: 'Updates a contribution. The person who recorded it, the organiser or the co-organiser can make changes.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
                     {
+                        name: 'tripId',
                         in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
+                    {
                         name: 'contributionId',
+                        in: 'path',
                         required: true,
                         schema: { type: 'string' }
                     }
@@ -4195,21 +4179,10 @@ paths: {
                             }
                         }
                     },
-                    400: {
-                        description: 'Invalid contribution details'
-                    },
-                    401: {
-                        description: 'Authentication required'
-                    },
-                    403: {
-                        description: 'Access denied'
-                    },
-                    404: {
-                        description: 'Contribution not found'
-                    },
-                    500: {
-                        description: 'Internal server error'
-                    }
+                    400: { description: 'Invalid contribution details' },
+                    401: { description: 'Authentication required' },
+                    403: { description: 'You cannot update this contribution' },
+                    404: { description: 'Contribution not found' }
                 }
             }
         },
@@ -4321,165 +4294,135 @@ paths: {
             }
         },
 
-                
-'/api/bookings/{bookingId}': {
-    get: {
-        tags: ['Bookings'],
-        summary: 'Retrieve a booking by ID',
-        description: 'Retrieves a specific booking record using its unique identifier.',
-        security: [
-            {
-                bearerAuth: []
-            }
-        ],
-        parameters: [
-            {
-                name: 'bookingId',
-                in: 'path',
-                required: true,
-                description: 'Unique identifier of the booking.',
-                schema: {
-                    type: 'string'
+
+        '/api/trips/{tripId}/bookings/{bookingId}': {
+            get: {
+                tags: ['Bookings'],
+                summary: 'Retrieve a booking by ID',
+                description: 'Retrieves a specific booking belonging to a trip.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
+                    {
+                        name: 'bookingId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    }
+                ],
+                responses: {
+                    200: {
+                        description: 'Booking retrieved successfully',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/BookingResponse'
+                                }
+                            }
+                        }
+                    },
+                    401: { description: 'Authentication required' },
+                    403: { description: 'Access denied' },
+                    404: { description: 'Booking not found' }
                 }
-            }
-        ],
-        responses: {
-            '200': {
-                description: 'Booking retrieved successfully.',
-                content: {
-                    'application/json': {
-                        schema: {
-                            $ref: '#/components/schemas/BookingResponse'
+            },
+            patch: {
+                tags: ['Bookings'],
+                summary: 'Update a booking',
+                description: 'Updates a booking. Organisers and co-organisers can update any booking. Ordinary members can update bookings they created.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
+                    {
+                        name: 'bookingId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    }
+                ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: {
+                                $ref: '#/components/schemas/UpdateBookingRequest'
+                            }
                         }
                     }
+                },
+                responses: {
+                    200: {
+                        description: 'Booking updated successfully',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/BookingResponse'
+                                }
+                            }
+                        }
+                    },
+                    400: { description: 'Invalid booking details' },
+                    401: { description: 'Authentication required' },
+                    403: { description: 'You cannot update this booking' },
+                    404: { description: 'Booking not found' }
                 }
             },
-            '401': {
-                description: 'Authentication required.'
-            },
-            '403': {
-                description: 'You do not have permission to access this booking.'
-            },
-            '404': {
-                description: 'Booking not found.'
-            },
-            '500': {
-                description: 'Internal server error.'
-            }
-        }
-    },
-
-    patch: {
-        tags: ['Bookings'],
-        summary: 'Update a booking',
-        description: 'Updates an existing trip booking record.',
-        security: [
-            {
-                bearerAuth: []
-            }
-        ],
-        parameters: [
-            {
-                name: 'bookingId',
-                in: 'path',
-                required: true,
-                description: 'Unique identifier of the booking.',
-                schema: {
-                    type: 'string'
-                }
-            }
-        ],
-        requestBody: {
-            required: true,
-            content: {
-                'application/json': {
-                    schema: {
-                        $ref: '#/components/schemas/UpdateBookingRequest'
+            delete: {
+                tags: ['Bookings'],
+                summary: 'Delete a booking',
+                description: 'Deletes a booking. Organisers and co-organisers can delete any booking. Ordinary members can delete bookings they created.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
+                    {
+                        name: 'bookingId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
                     }
+                ],
+                responses: {
+                    200: { description: 'Booking deleted successfully' },
+                    401: { description: 'Authentication required' },
+                    403: { description: 'You cannot delete this booking' },
+                    404: { description: 'Booking not found' }
                 }
             }
         },
-        responses: {
-            '200': {
-                description: 'Booking updated successfully.',
-                content: {
-                    'application/json': {
-                        schema: {
-                            $ref: '#/components/schemas/BookingResponse'
-                        }
-                    }
-                }
-            },
-            '400': {
-                description: 'Invalid booking details.'
-            },
-            '401': {
-                description: 'Authentication required.'
-            },
-            '403': {
-                description: 'You do not have permission to update this booking.'
-            },
-            '404': {
-                description: 'Booking not found.'
-            },
-            '500': {
-                description: 'Internal server error.'
-            }
-        }
-    },
 
-    delete: {
-        tags: ['Bookings'],
-        summary: 'Delete a booking',
-        description: 'Deletes an existing booking record from a trip.',
-        security: [
-            {
-                bearerAuth: []
-            }
-        ],
-        parameters: [
-            {
-                name: 'bookingId',
-                in: 'path',
-                required: true,
-                description: 'Unique identifier of the booking.',
-                schema: {
-                    type: 'string'
-                }
-            }
-        ],
-        responses: {
-            '200': {
-                description: 'Booking deleted successfully.'
-            },
-            '401': {
-                description: 'Authentication required.'
-            },
-            '403': {
-                description: 'You do not have permission to delete this booking.'
-            },
-            '404': {
-                description: 'Booking not found.'
-            },
-            '500': {
-                description: 'Internal server error.'
-            }
-        }
-    }
-},
 
-        '/api/packing-list/{itemId}': {
+        '/api/trips/{tripId}/packing-list/{itemId}': {
             patch: {
                 tags: ['Packing List'],
                 summary: 'Update a packing item',
-                description: 'Updates the details of an existing packing item.',
+                description: 'Updates a packing item. The person who added it or a trip manager can update it.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'itemId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the packing item.',
                         schema: { type: 'string' }
                     }
                 ],
@@ -4504,57 +4447,174 @@ paths: {
                             }
                         }
                     },
-                    '400': {
-                        description: 'Invalid packing item details.'
-                    },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to update this item.'
-                    },
-                    '404': {
-                        description: 'Packing item not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
+                    '400': { description: 'Invalid packing item details.' },
+                    '401': { description: 'Authentication required.' },
+                    '403': { description: 'You do not have permission to update this item.' },
+                    '404': { description: 'Packing item not found.' },
+                    '500': { description: 'Internal server error.' }
                 }
             },
 
             delete: {
                 tags: ['Packing List'],
                 summary: 'Delete a packing item',
-                description: 'Removes an item from the trip packing list.',
+                description: 'Removes a packing item. The person who added it or a trip manager can delete it.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'itemId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the packing item.',
                         schema: { type: 'string' }
                     }
                 ],
                 responses: {
-                    '204': {
-                        description: 'Packing item deleted successfully.'
-                    },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to delete this item.'
-                    },
-                    '404': {
-                        description: 'Packing item not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
+                    '200': { description: 'Packing item deleted successfully.' },
+                    '401': { description: 'Authentication required.' },
+                    '403': { description: 'You do not have permission to delete this item.' },
+                    '404': { description: 'Packing item not found.' },
+                    '500': { description: 'Internal server error.' }
                 }
             }
         },
+
+        '/api/trips/{tripId}/packing-list/{itemId}/complete': {
+            patch: {
+                tags: ['Packing List'],
+                summary: 'Update packing status',
+                description: 'Updates whether a packing item has been packed.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
+                    {
+                        name: 'itemId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    }
+                ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: {
+                                type: 'object',
+                                required: ['isPacked'],
+                                properties: {
+                                    isPacked: {
+                                        type: 'boolean',
+                                        example: true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    '200': {
+                        description: 'Packing status updated successfully.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/PackingItemResponse'
+                                }
+                            }
+                        }
+                    },
+                    '400': { description: 'Invalid packing status.' },
+                    '401': { description: 'Authentication required.' },
+                    '403': { description: 'You do not have permission to update this item.' },
+                    '404': { description: 'Packing item not found.' },
+                    '500': { description: 'Internal server error.' }
+                }
+            }
+        },
+
+        '/api/trips/{tripId}/packing-list': {
+            post: {
+                tags: ['Packing List'],
+                summary: 'Add a packing item',
+                description: 'Adds a new item to the trip packing list.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    }
+                ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: {
+                                $ref: '#/components/schemas/CreatePackingItemRequest'
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    '201': {
+                        description: 'Packing item added successfully.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/PackingItemResponse'
+                                }
+                            }
+                        }
+                    },
+                    '400': { description: 'Invalid packing item details.' },
+                    '401': { description: 'Authentication required.' },
+                    '404': { description: 'Trip not found or you are not a member.' },
+                    '500': { description: 'Internal server error.' }
+                }
+            },
+
+            get: {
+                tags: ['Packing List'],
+                summary: 'Retrieve trip packing list',
+                description: 'Retrieves all packing items for a trip.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    }
+                ],
+                responses: {
+                    '200': {
+                        description: 'Trip packing list retrieved successfully.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/PackingItemsResponse'
+                                }
+                            }
+                        }
+                    },
+                    '401': { description: 'Authentication required.' },
+                    '404': { description: 'Trip not found or you are not a member.' },
+                    '500': { description: 'Internal server error.' }
+                }
+            }
+        },
+
+
 
 '/api/trips/{tripId}/packing-list': {
     post: {
@@ -4651,24 +4711,46 @@ paths: {
     }
 },
 
-                '/api/packing-list/{itemId}/complete': {
+                        '/api/trips/{tripId}/packing-list/{itemId}/complete': {
             patch: {
                 tags: ['Packing List'],
                 summary: 'Mark packing item as completed',
-                description: 'Updates the packing status of an item to indicate that it has been packed.',
+                description: 'Updates the packing status of an item.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'itemId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the packing item.',
                         schema: { type: 'string' }
                     }
                 ],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/json': {
+                            schema: {
+                                type: 'object',
+                                required: ['isPacked'],
+                                properties: {
+                                    isPacked: {
+                                        type: 'boolean',
+                                        example: true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 responses: {
                     '200': {
-                        description: 'Packing item marked as completed successfully.',
+                        description: 'Packing item status updated successfully.',
                         content: {
                             'application/json': {
                                 schema: {
@@ -4788,53 +4870,21 @@ paths: {
             }
         },
 
-        '/api/tasks/{taskId}': {
-            get: {
-                tags: ['Tasks'],
-                summary: 'Retrieve a task',
-                description: 'Retrieves the details of a specific trip task.',
-                security: [{ bearerAuth: [] }],
-                parameters: [
-                    {
-                        name: 'taskId',
-                        in: 'path',
-                        required: true,
-                        description: 'Unique identifier of the task.',
-                        schema: { type: 'string' }
-                    }
-                ],
-                responses: {
-                    '200': {
-                        description: 'Task retrieved successfully.',
-                        content: {
-                            'application/json': {
-                                schema: {
-                                    $ref: '#/components/schemas/TaskResponse'
-                                }
-                            }
-                        }
-                    },
-                    '401': {
-                        description: 'Authentication required.'
-                    },
-                    '403': {
-                        description: 'You do not have permission to access this task.'
-                    },
-                    '404': {
-                        description: 'Task not found.'
-                    },
-                    '500': {
-                        description: 'Internal server error.'
-                    }
-                }
-            },
 
+        '/api/trips/{tripId}/tasks/{taskId}': {
             patch: {
                 tags: ['Tasks'],
                 summary: 'Update a task',
-                description: 'Updates the details of an existing trip task.',
+                description: 'Updates the details of an existing trip task. Only the organiser or co-organiser can manage task details.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        description: 'Unique identifier of the trip.',
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'taskId',
                         in: 'path',
@@ -4871,10 +4921,10 @@ paths: {
                         description: 'Authentication required.'
                     },
                     '403': {
-                        description: 'You do not have permission to update this task.'
+                        description: 'Only the organiser or co-organiser can manage trip tasks.'
                     },
                     '404': {
-                        description: 'Task not found.'
+                        description: 'Task or trip not found.'
                     },
                     '500': {
                         description: 'Internal server error.'
@@ -4885,26 +4935,31 @@ paths: {
             delete: {
                 tags: ['Tasks'],
                 summary: 'Delete a task',
-                description: 'Deletes an existing task from the trip.',
+                description: 'Deletes an existing task. Only the organiser or co-organiser can delete tasks.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'taskId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the task.',
                         schema: { type: 'string' }
                     }
                 ],
                 responses: {
-                    '204': {
+                    '200': {
                         description: 'Task deleted successfully.'
                     },
                     '401': {
                         description: 'Authentication required.'
                     },
                     '403': {
-                        description: 'You do not have permission to delete this task.'
+                        description: 'Only the organiser or co-organiser can manage trip tasks.'
                     },
                     '404': {
                         description: 'Task not found.'
@@ -4916,19 +4971,23 @@ paths: {
             }
         },
 
-        
-        '/api/tasks/{taskId}/status': {
+        '/api/trips/{tripId}/tasks/{taskId}/status': {
             patch: {
                 tags: ['Tasks'],
                 summary: 'Update task status',
-                description: 'Changes the status of a task to pending, in progress or completed.',
+                description: 'Changes the status of a task. The assigned member, organiser or co-organiser can update it.',
                 security: [{ bearerAuth: [] }],
                 parameters: [
+                    {
+                        name: 'tripId',
+                        in: 'path',
+                        required: true,
+                        schema: { type: 'string' }
+                    },
                     {
                         name: 'taskId',
                         in: 'path',
                         required: true,
-                        description: 'Unique identifier of the task.',
                         schema: { type: 'string' }
                     }
                 ],
@@ -4960,7 +5019,7 @@ paths: {
                         description: 'Authentication required.'
                     },
                     '403': {
-                        description: 'You do not have permission to update this task.'
+                        description: 'Only the assigned member or a manager can update task status.'
                     },
                     '404': {
                         description: 'Task not found.'
@@ -4971,6 +5030,8 @@ paths: {
                 }
             }
         },
+
+
 
         '/api/dashboard': {
             get: {
@@ -5124,6 +5185,106 @@ paths: {
                     },
                     '500': {
                         description: 'Internal server error.'
+                    }
+                               }
+            }
+        },
+
+        '/api/notifications': {
+            get: {
+                tags: ['Notifications'],
+                summary: 'Get user notifications',
+                description: 'Retrieves notifications belonging to the authenticated user.',
+                security: [{ bearerAuth: [] }],
+                responses: {
+                    '200': {
+                        description: 'Notifications retrieved successfully.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/NotificationsResponse'
+                                }
+                            }
+                        }
+                    },
+                    '401': {
+                        description: 'Authentication required.'
+                    }
+                }
+            }
+        },
+
+        '/api/notifications/read-all': {
+            patch: {
+                tags: ['Notifications'],
+                summary: 'Mark all notifications as read',
+                description: 'Marks all unread notifications belonging to the authenticated user as read.',
+                security: [{ bearerAuth: [] }],
+                responses: {
+                    '200': {
+                        description: 'All notifications marked as read.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    type: 'object',
+                                    properties: {
+                                        success: { type: 'boolean', example: true },
+                                        message: {
+                                            type: 'string',
+                                            example: 'All notifications marked as read'
+                                        },
+                                        data: {
+                                            type: 'object',
+                                            properties: {
+                                                updatedCount: {
+                                                    type: 'integer',
+                                                    example: 3
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    '401': {
+                        description: 'Authentication required.'
+                    }
+                }
+            }
+        },
+
+        '/api/notifications/{notificationId}/read': {
+            patch: {
+                tags: ['Notifications'],
+                summary: 'Mark a notification as read',
+                description: 'Marks a specific notification belonging to the authenticated user as read.',
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: 'notificationId',
+                        in: 'path',
+                        required: true,
+                        description: 'The ID of the notification.',
+                        schema: { type: 'string' }
+                    }
+                ],
+                responses: {
+                    '200': {
+                        description: 'Notification marked as read.',
+                        content: {
+                            'application/json': {
+                                schema: {
+                                    $ref: '#/components/schemas/NotificationReadResponse'
+                                }
+                            }
+                        }
+                    },
+                    '401': {
+                        description: 'Authentication required.'
+                    },
+                    '404': {
+                        description: 'Notification not found.'
                     }
                 }
             }

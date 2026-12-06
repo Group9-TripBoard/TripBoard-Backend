@@ -92,31 +92,47 @@ export const createInvitation = async (tripId, userId, invitationData) => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    const invitation = await prisma.invitation.create({
-        data: {
-            tripId,
-            email: normalizedEmail,
-            role,
-            token,
-            invitedById: userId,
-            expiresAt
-        },
-        include: {
-            trip: {
-                select: {
-                    id: true,
-                    name: true,
-                    destination: true
-                }
+    const invitation = await prisma.$transaction(async (tx) => {
+        const newInvitation = await tx.invitation.create({
+            data: {
+                tripId,
+                email: normalizedEmail,
+                role,
+                token,
+                invitedById: userId,
+                expiresAt
             },
-            invitedBy: {
-                select: {
-                    id: true,
-                    name: true,
-                    email: true
+            include: {
+                trip: {
+                    select: {
+                        id: true,
+                        name: true,
+                        destination: true
+                    }
+                },
+                invitedBy: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true
+                    }
                 }
             }
+        });
+
+        if (existingUser) {
+            await tx.notification.create({
+                data: {
+                    userId: existingUser.id,
+                    tripId,
+                    type: 'INVITATION',
+                    title: 'New trip invitation',
+                    message: `${newInvitation.invitedBy.name} invited you to join ${trip.name}.`
+                }
+            });
         }
+
+        return newInvitation;
     });
 
     return invitation;

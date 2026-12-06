@@ -1,3 +1,4 @@
+
 import express from 'express';
 import {
     createTrip,
@@ -15,6 +16,12 @@ import {
     createInvitation,
     getInvitations
 } from '../controllers/invitation.controller.js';
+import {
+    getItinerary,
+    createItineraryItem,
+    updateItineraryItem,
+    deleteItineraryItem
+} from '../controllers/itinerary.controller.js';
 import authenticate from '../middleware/auth.middleware.js';
 import validate from '../middleware/validate.middleware.js';
 import {
@@ -27,51 +34,68 @@ import {
 import {
     updateMemberRoleSchema
 } from '../validators/member.validation.js';
+import {
+    createItineraryItemSchema,
+    updateItineraryItemSchema
+} from '../validators/itinerary.validation.js';
+import {
+    createActivity,
+    getTripActivities
+} from '../controllers/activity.controller.js';
+import {
+    createActivitySchema
+} from '../validators/activity.validation.js';
+import budgetRoutes from './budget.routes.js';
+import contributionRoutes from './contribution.routes.js';
+import bookingRoutes from './booking.routes.js';
+import packingRoutes from './packing.routes.js';
+import taskRoutes from './task.routes.js';
 
 const router = express.Router();
 
-// All trip routes require authentication
 router.use(authenticate);
 
-// Create a new trip
+// Trip management
 router.post('/', validate(createTripSchema), createTrip);
-
-// Retrieve all trips belonging to the authenticated user
 router.get('/', getTrips);
 
-// Retrieve members of a trip
+// Trip members
 router.get('/:tripId/members', getTripMembers);
+router.patch('/:tripId/members/:memberId', validate(updateMemberRoleSchema), updateMemberRole);
+router.delete('/:tripId/members/:memberId', removeTripMember);
 
-// Update a trip member's role
-router.patch(
-    '/:tripId/members/:memberId',
-    validate(updateMemberRoleSchema),
-    updateMemberRole
-);
-
-// Remove a member from a trip
-router.delete(
-    '/:tripId/members/:memberId',
-    removeTripMember
-);
-
-// Create an invitation for a trip
-router.post(
-    '/:tripId/invitations',
-    validate(createInvitationSchema),
-    createInvitation
-);
-
-// Retrieve invitations belonging to a trip
+// Trip invitations
+router.post('/:tripId/invitations', validate(createInvitationSchema), createInvitation);
 router.get('/:tripId/invitations', getInvitations);
 
-// Retrieve a specific trip
+// Trip itinerary
+router.get('/:tripId/itinerary', getItinerary);
+router.post('/:tripId/itinerary', validate(createItineraryItemSchema), createItineraryItem);
+router.patch('/:tripId/itinerary/:itemId', validate(updateItineraryItemSchema), updateItineraryItem);
+router.delete('/:tripId/itinerary/:itemId', deleteItineraryItem);
+
+// Trip activity suggestions
+router.post('/:tripId/activities', validate(createActivitySchema), createActivity);
+router.get('/:tripId/activities', getTripActivities);
+
+// Trip budget and expenses
+router.use('/:tripId', budgetRoutes);
+
+// Trip contributions
+router.use('/:tripId', contributionRoutes);
+
+// Trip bookings
+router.use('/:tripId', bookingRoutes);
+
+// Trip packing list
+router.use('/:tripId', packingRoutes);
+
+// Trip tasks
+router.use('/:tripId', taskRoutes);
+
+// Individual trip operations
 router.get('/:tripId', getTripById);
-
-// Update trip details
 router.patch('/:tripId', validate(updateTripSchema), updateTrip);
-
-// Delete a trip (Organiser only)
 router.delete('/:tripId', deleteTrip);
 
 export default router;
