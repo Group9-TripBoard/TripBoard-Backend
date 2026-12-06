@@ -1,0 +1,481 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==============================
+// ENUMS
+// ==============================
+
+enum PlatformRole {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum TripRole {
+  ORGANISER
+  CO_ORGANISER
+  MEMBER
+}
+
+enum InvitationRole {
+  CO_ORGANISER
+  MEMBER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum TravelMethod {
+  FLIGHT
+  BUS
+  TRAIN
+  PRIVATE_VEHICLE
+}
+
+enum ActivityVoteType {
+  YES
+  NO
+}
+
+enum ExpenseCategory {
+  ACCOMMODATION
+  TRANSPORTATION
+  FEEDING
+  ACTIVITIES
+  MISCELLANEOUS
+}
+
+enum BookingType {
+  ACCOMMODATION
+  TRANSPORTATION
+  OTHER
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum NotificationType {
+  INVITATION
+  ITINERARY_UPDATED
+  TASK_ASSIGNED
+  BUDGET_UPDATED
+}
+
+// ==============================
+// USER MODEL
+// ==============================
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  platformRole PlatformRole @default(USER)
+  status       UserStatus   @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  createdTrips          Trip[]               @relation("TripCreator")
+  tripMemberships       TripMember[]
+  sentInvitations       Invitation[]         @relation("InvitationSender")
+  createdItineraryItems ItineraryItem[]      @relation("ItineraryCreator")
+  activitySuggestions   ActivitySuggestion[] @relation("ActivitySuggester")
+  activityVotes         ActivityVote[]
+  activityComments      ActivityComment[]
+  recordedExpenses      Expense[]
+  recordedContributions Contribution[]
+  addedPackingItems     PackingItem[]
+  createdBookings       Booking[]
+  assignedTasks         Task[]               @relation("TaskAssigner")
+  budgetUpdates         BudgetUpdate[]
+  notifications         Notification[]
+}
+
+// ==============================
+// TRIP MODEL
+// ==============================
+
+model Trip {
+  id            String        @id @default(cuid())
+  name          String
+  destination   String
+  departureDate DateTime?
+  returnDate    DateTime?
+  travelMethod  TravelMethod?
+  description   String?
+
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  createdBy           User                 @relation("TripCreator", fields: [createdById], references: [id])
+  members             TripMember[]
+  invitations         Invitation[]
+  itineraryItems      ItineraryItem[]
+  activitySuggestions ActivitySuggestion[]
+  packingItems        PackingItem[]
+  bookings            Booking[]
+  tasks               Task[]
+  notifications       Notification[]
+  budget              Budget?
+
+  @@index([createdById])
+}
+
+// ==============================
+// TRIP MEMBER MODEL
+// ==============================
+
+model TripMember {
+  id     String   @id @default(cuid())
+  tripId String
+  userId String
+  role   TripRole @default(MEMBER)
+
+  expectedContribution Decimal? @db.Decimal(12, 2)
+
+  joinedAt      DateTime       @default(now())
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  contributions Contribution[]
+  assignedTasks Task[]
+
+  // Relationships
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, userId])
+  @@index([userId])
+}
+
+// ==============================
+// INVITATION MODEL
+// ==============================
+
+model Invitation {
+  id          String           @id @default(cuid())
+  tripId      String
+  email       String
+  role        InvitationRole   @default(MEMBER)
+  token       String           @unique
+  status      InvitationStatus @default(PENDING)
+  invitedById String
+  expiresAt   DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  trip      Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  invitedBy User @relation("InvitationSender", fields: [invitedById], references: [id])
+
+  @@index([tripId])
+  @@index([email])
+}
+
+// ==============================
+// ITINERARY ITEM MODEL
+// ==============================
+
+model ItineraryItem {
+  id          String   @id @default(cuid())
+  tripId      String
+  title       String
+  description String?
+  date        DateTime
+  startTime   String?
+  endTime     String?
+  location    String?
+
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  trip      Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdBy User @relation("ItineraryCreator", fields: [createdById], references: [id])
+
+  @@index([tripId])
+  @@index([createdById])
+}
+
+// ==============================
+// ACTIVITY SUGGESTION MODEL
+// ==============================
+
+model ActivitySuggestion {
+  id          String  @id @default(cuid())
+  tripId      String
+  title       String
+  description String?
+  location    String?
+
+  suggestedById String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relationships
+  trip        Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  suggestedBy User              @relation("ActivitySuggester", fields: [suggestedById], references: [id])
+  votes       ActivityVote[]
+  comments    ActivityComment[]
+
+  @@index([tripId])
+  @@index([suggestedById])
+}
+
+// ==============================
+// ACTIVITY VOTE MODEL
+// ==============================
+
+model ActivityVote {
+  id                   String           @id @default(cuid())
+  activitySuggestionId String
+  userId               String
+  vote                 ActivityVoteType
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  activitySuggestion ActivitySuggestion @relation(fields: [activitySuggestionId], references: [id], onDelete: Cascade)
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // A user can vote only once on each suggestion
+  @@unique([activitySuggestionId, userId])
+  @@index([userId])
+}
+
+// ==============================
+// ACTIVITY COMMENT MODEL
+// ==============================
+
+model ActivityComment {
+  id                   String @id @default(cuid())
+  activitySuggestionId String
+  userId               String
+  comment              String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  activitySuggestion ActivitySuggestion @relation(fields: [activitySuggestionId], references: [id], onDelete: Cascade)
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([activitySuggestionId])
+  @@index([userId])
+}
+
+// ==============================
+// BUDGET MODEL
+// ==============================
+
+model Budget {
+  id          String  @id @default(cuid())
+  tripId      String  @unique
+  totalBudget Decimal @db.Decimal(12, 2)
+  currency    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  trip     Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+  updates  BudgetUpdate[]
+}
+
+// ==============================
+// EXPENSE MODEL
+// ==============================
+
+model Expense {
+  id              String          @id @default(cuid())
+  budgetId        String
+  title           String
+  description     String?
+  category        ExpenseCategory
+  estimatedAmount Decimal         @db.Decimal(12, 2)
+  actualAmount    Decimal?        @db.Decimal(12, 2)
+  recordedById    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  budget     Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  recordedBy User   @relation(fields: [recordedById], references: [id])
+
+  @@index([budgetId])
+  @@index([recordedById])
+}
+
+// ==============================
+// CONTRIBUTION MODEL
+// ==============================
+
+model Contribution {
+  id            String   @id @default(cuid())
+  tripMemberId  String
+  amount        Decimal  @db.Decimal(12, 2)
+  recordedById  String
+  contributedAt DateTime @default(now())
+  notes         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  tripMember TripMember @relation(fields: [tripMemberId], references: [id], onDelete: Cascade)
+  recordedBy User       @relation(fields: [recordedById], references: [id])
+
+  @@index([tripMemberId])
+  @@index([recordedById])
+}
+
+// ==============================
+// PACKING ITEM MODEL
+// ==============================
+
+model PackingItem {
+  id          String  @id @default(cuid())
+  tripId      String
+  name        String
+  description String?
+  quantity    Int     @default(1)
+  isPacked    Boolean @default(false)
+  addedById   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  trip    Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  addedBy User @relation(fields: [addedById], references: [id])
+
+  @@index([tripId])
+  @@index([addedById])
+}
+
+// ==============================
+// BOOKING MODEL
+// ==============================
+
+model Booking {
+  id               String      @id @default(cuid())
+  tripId           String
+  title            String
+  type             BookingType
+  provider         String?
+  bookingReference String?
+  bookingDate      DateTime?
+  confirmationUrl  String?
+  notes            String?
+  createdById      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  trip      Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  @@index([tripId])
+  @@index([createdById])
+}
+
+// ==============================
+// TASK MODEL
+// ==============================
+
+model Task {
+  id           String     @id @default(cuid())
+  tripId       String
+  title        String
+  description  String?
+  assignedToId String?
+  assignedById String
+  dueDate      DateTime?
+  status       TaskStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  trip       Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  assignedTo TripMember? @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedBy User        @relation("TaskAssigner", fields: [assignedById], references: [id])
+
+  @@index([tripId])
+  @@index([assignedToId])
+  @@index([assignedById])
+}
+
+// ==============================
+// BUDGET UPDATE MODEL
+// ==============================
+
+model BudgetUpdate {
+  id             String  @id @default(cuid())
+  budgetId       String
+  previousAmount Decimal @db.Decimal(12, 2)
+  newAmount      Decimal @db.Decimal(12, 2)
+  reason         String
+  updatedById    String
+
+  createdAt DateTime @default(now())
+
+  // Relationships
+  budget    Budget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  updatedBy User   @relation(fields: [updatedById], references: [id])
+
+  @@index([budgetId])
+  @@index([updatedById])
+}
+
+// ==============================
+// NOTIFICATION MODEL
+// ==============================
+
+model Notification {
+  id      String           @id @default(cuid())
+  userId  String
+  tripId  String?
+  type    NotificationType
+  title   String
+  message String
+  isRead  Boolean          @default(false)
+  readAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  // Relationships
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip? @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tripId])
+}

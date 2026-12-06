@@ -1,44 +1,40 @@
 
-const express = require('express');
+import 'dotenv/config';
+import app from './src/app.js';
+import prisma from './src/config/database.js';
 
-const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// Middleware to accept JSON data
-app.use(express.json());
+const startServer = async () => {
+    try {
+        // Establish database connection
+        await prisma.$connect();
+        console.log('Successfully connected to PostgreSQL!');
 
-// Welcome route
-app.get('/', (req, res) => {
-    res.send('Welcome to TripBoard Backend!');
-});
+        // Start Express server
+        const server = app.listen(PORT, '0.0.0.0', () => {
+            console.log(`TripBoard server is running on port ${PORT}`);
+        });
 
-// Health check route
-app.get('/api/health', (req, res) => {
-    res.json({
-        message: 'TripBoard API is running successfully',
-        status: 'OK'
-    });
-});
+        // Gracefully shut down the application
+        const shutdown = async () => {
+            console.log('Shutting down TripBoard server...');
 
-// Test route for retrieving trips
-app.get('/api/trips', (req, res) => {
-    res.json({
-        message: 'Trips retrieved successfully',
-        trips: []
-    });
-});
+            server.close(async () => {
+                await prisma.$disconnect();
+                console.log('Database connection closed.');
+                process.exit(0);
+            });
+        };
 
-// Test route for creating a trip
-app.post('/api/trips', (req, res) => {
-    const trip = req.body;
+        process.on('SIGINT', shutdown);
+        process.on('SIGTERM', shutdown);
 
-    res.status(201).json({
-        message: 'Trip received successfully',
-        data: trip
-    });
-});
+    } catch (error) {
+        console.error('Failed to start TripBoard:', error.message);
+        await prisma.$disconnect();
+        process.exit(1);
+    }
+};
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`TripBoard server is running on port ${PORT}`);
-});
+startServer();

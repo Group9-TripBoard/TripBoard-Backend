@@ -1,3 +1,10 @@
 node_modules/
 .env
+.env.*
+!.env.example
 *.log
+/generated/prisma
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
