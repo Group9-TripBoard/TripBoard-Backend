@@ -1,11 +1,34 @@
 
 import express from 'express';
+import cors from 'cors';
 import apiRoutes from './routes/index.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
 import errorHandler from './middleware/error.middleware.js';
 
 const app = express();
+
+// CORS configuration
+const defaultOrigins = [
+    'http://localhost:5173',
+    'http://localhost:3000'
+];
+
+const configuredOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+    : [];
+
+const allowedOrigins = [...defaultOrigins, ...configuredOrigins];
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(null, false);
+    }
+}));
 
 // Middleware
 app.use(express.json());
